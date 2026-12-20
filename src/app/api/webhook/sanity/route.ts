@@ -1,4 +1,5 @@
 import { isValidSignature } from "@sanity/webhook";
+import { createClient } from "next-sanity";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { emailsPermitidos } from "@/lib/painel/acesso";
@@ -9,10 +10,43 @@ import {
   type Operacao,
   avisarAdministradores,
 } from "@/lib/painel/notificacao";
+import { apiVersion, dataset, projectId } from "@/sanity/env";
 
 export const runtime = "nodejs";
 
 const CABECALHO_ASSINATURA = "sanity-webhook-signature";
+
+// Sem cache: o documento acabou de nascer e o CDN pode não tê-lo ainda.
+const clienteSemCache = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+});
+
+/**
+ * Fotos enviadas pela ferramenta de envio em lote não avisam ninguém ao nascer:
+ * uma pasta com trinta fotos viraria trinta e-mails para cada administrador.
+ *
+ * A marca é lida do documento em vez de vir na projeção do webhook, para não
+ * obrigar a reconfigurar o webhook no painel do Sanity. Só vale na criação —
+ * editar a foto depois avisa normalmente.
+ */
+async function ehFotoDeLote(mudanca: MudancaDeConteudo, id: string) {
+  if (mudanca.tipo !== "foto" || mudanca.operacao !== "criacao") return false;
+
+  try {
+    const marca = await clienteSemCache.fetch<boolean | null>(
+      `*[_id == $id][0].enviadoEmLote`,
+      { id },
+    );
+    return marca === true;
+  } catch (erro) {
+    // Na dúvida, avisa: perder um aviso é pior que mandar um a mais.
+    console.error("[webhook] não consegui conferir se a foto veio de um lote", erro);
+    return false;
+  }
+}
 
 interface CorpoDoWebhook {
   operacao?: string;
@@ -80,6 +114,10 @@ export async function POST(request: NextRequest) {
   if (!mudanca) {
     // Rascunho ou payload sem identificação: nada a avisar, mas não é erro.
     return NextResponse.json({ ignorado: true });
+  }
+
+  if (await ehFotoDeLote(mudanca, corpo.id ?? corpo._id ?? "")) {
+    return NextResponse.json({ ignorado: true, motivo: "foto enviada em lote" });
   }
 
   // Mexer na lista de administradores convida quem ainda não é membro do

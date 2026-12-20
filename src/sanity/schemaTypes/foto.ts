@@ -33,6 +33,15 @@ export default defineType({
       to: [{ type: "evento" }],
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: "enviadoEmLote",
+      title: "Enviada em lote",
+      description:
+        "Marca interna. Fotos enviadas pela ferramenta de lote não disparam aviso por e-mail quando são criadas — uma pasta inteira viraria dezenas de mensagens. Editar a foto depois avisa normalmente.",
+      type: "boolean",
+      hidden: true,
+      readOnly: true,
+    }),
   ],
   preview: {
     select: { title: "legenda", subtitle: "evento.titulo", media: "imagem" },
