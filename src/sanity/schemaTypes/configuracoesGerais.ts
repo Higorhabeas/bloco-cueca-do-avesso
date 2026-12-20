@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity";
 
 import { CampoSenhaEnvio } from "../componentes/CampoSenhaEnvio";
+import { EspacoUsado } from "../componentes/EspacoUsado";
 import { StatusEnvioEmail } from "../componentes/StatusEnvioEmail";
 
 export default defineType({
@@ -71,11 +72,20 @@ export default defineType({
       of: [{ type: "string" }],
     }),
     defineField({
+      name: "espacoUsado",
+      title: "Espaço ocupado hoje",
+      type: "string",
+      readOnly: true,
+      components: { input: EspacoUsado },
+    }),
+    defineField({
       name: "limiteAvisoArmazenamentoGB",
       title: "Avisar quando o armazenamento passar de (GB)",
       type: "number",
       initialValue: 4,
-      description: "O plano gratuito do Sanity tem 5GB. Recomendamos avisar em 4GB.",
+      description:
+        "O plano gratuito do Sanity tem 5 GB. Passando deste número, chega um e-mail por dia para a lista de administradores, até sobrar espaço de novo.",
+      validation: (rule) => rule.min(0.1).max(5),
     }),
   ],
   preview: {

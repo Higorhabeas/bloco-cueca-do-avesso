@@ -91,19 +91,23 @@ export function montarAviso(mudanca: MudancaDeConteudo, origem: string) {
   return { assunto, texto: linhas.join("\n") };
 }
 
-export async function avisarAdministradores(
-  mudanca: MudancaDeConteudo,
-  origem: string,
+/**
+ * Manda um e-mail da conta do bloco para a lista de administradores. Serve
+ * tanto para os avisos de conteúdo quanto para o alerta de armazenamento.
+ */
+export async function enviarParaAdministradores(
+  assunto: string,
+  texto: string,
   destinatarios: string[],
 ) {
-  if (destinatarios.length === 0) return { enviado: false, motivo: "sem destinatários" };
+  if (destinatarios.length === 0) {
+    return { enviado: false, motivo: "sem destinatários" };
+  }
 
   const { remetente, senha } = await obterConfiguracaoEnvio();
   if (!remetente || !senha) {
     return { enviado: false, motivo: "envio de e-mail não configurado" };
   }
-
-  const { assunto, texto } = montarAviso(mudanca, origem);
 
   const transporte = nodemailer.createTransport({
     service: "gmail",
@@ -119,4 +123,13 @@ export async function avisarAdministradores(
   });
 
   return { enviado: true, destinatarios: destinatarios.length };
+}
+
+export async function avisarAdministradores(
+  mudanca: MudancaDeConteudo,
+  origem: string,
+  destinatarios: string[],
+) {
+  const { assunto, texto } = montarAviso(mudanca, origem);
+  return enviarParaAdministradores(assunto, texto, destinatarios);
 }
