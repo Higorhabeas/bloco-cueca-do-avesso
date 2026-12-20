@@ -42,6 +42,15 @@ export default defineType({
       hidden: true,
       readOnly: true,
     }),
+    defineField({
+      name: "loteEditadoEm",
+      title: "Legenda trocada em lote às",
+      description:
+        "Marca interna, com prazo de validade. Trocar a legenda de um lote inteiro mexe em dezenas de fotos de uma vez; esta hora diz ao aviso por e-mail para ignorar essa leva. Minutos depois ela perde o efeito sozinha, e editar a foto à mão volta a avisar.",
+      type: "datetime",
+      hidden: true,
+      readOnly: true,
+    }),
   ],
   preview: {
     select: { title: "legenda", subtitle: "evento.titulo", media: "imagem" },

@@ -25,22 +25,41 @@ const clienteSemCache = createClient({
 });
 
 /**
- * Fotos enviadas pela ferramenta de envio em lote não avisam ninguém ao nascer:
- * uma pasta com trinta fotos viraria trinta e-mails para cada administrador.
- *
- * A marca é lida do documento em vez de vir na projeção do webhook, para não
- * obrigar a reconfigurar o webhook no painel do Sanity. Só vale na criação —
- * editar a foto depois avisa normalmente.
+ * Quanto tempo depois de uma troca de legenda em lote as edições ainda contam
+ * como parte dela. Curto de propósito: a marca fica gravada na foto, e sem
+ * prazo de validade ela silenciaria para sempre as edições feitas à mão.
  */
-async function ehFotoDeLote(mudanca: MudancaDeConteudo, id: string) {
-  if (mudanca.tipo !== "foto" || mudanca.operacao !== "criacao") return false;
+const JANELA_DO_LOTE_MS = 2 * 60 * 1000;
+
+/**
+ * Mexer em fotos em lote não avisa ninguém. Uma pasta com trinta fotos viraria
+ * trinta e-mails para cada administrador, e quem fez a operação já sabe.
+ *
+ * As marcas são lidas do documento em vez de virem na projeção do webhook, para
+ * não obrigar a reconfigurar o webhook no painel do Sanity.
+ *
+ * Mexer na foto à mão continua avisando: a marca de criação só vale na criação,
+ * e a de edição expira em poucos minutos.
+ */
+async function ehMexidaEmLote(mudanca: MudancaDeConteudo, id: string) {
+  if (mudanca.tipo !== "foto") return false;
+  if (mudanca.operacao !== "criacao" && mudanca.operacao !== "edicao") {
+    return false;
+  }
 
   try {
-    const marca = await clienteSemCache.fetch<boolean | null>(
-      `*[_id == $id][0].enviadoEmLote`,
-      { id },
-    );
-    return marca === true;
+    const marcas = await clienteSemCache.fetch<{
+      enviadoEmLote?: boolean;
+      loteEditadoEm?: string;
+    } | null>(`*[_id == $id][0]{enviadoEmLote, loteEditadoEm}`, { id });
+
+    if (mudanca.operacao === "criacao") {
+      return marcas?.enviadoEmLote === true;
+    }
+
+    if (!marcas?.loteEditadoEm) return false;
+    const idade = Date.now() - new Date(marcas.loteEditadoEm).getTime();
+    return idade >= 0 && idade < JANELA_DO_LOTE_MS;
   } catch (erro) {
     // Na dúvida, avisa: perder um aviso é pior que mandar um a mais.
     console.error("[webhook] não consegui conferir se a foto veio de um lote", erro);
@@ -116,8 +135,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ignorado: true });
   }
 
-  if (await ehFotoDeLote(mudanca, corpo.id ?? corpo._id ?? "")) {
-    return NextResponse.json({ ignorado: true, motivo: "foto enviada em lote" });
+  if (await ehMexidaEmLote(mudanca, corpo.id ?? corpo._id ?? "")) {
+    return NextResponse.json({ ignorado: true, motivo: "foto mexida em lote" });
   }
 
   // Mexer na lista de administradores convida quem ainda não é membro do

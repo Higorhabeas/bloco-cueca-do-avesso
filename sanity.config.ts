@@ -5,9 +5,9 @@ import { visionTool } from "@sanity/vision";
 import { revisarPortuguesAction } from "./src/sanity/acoes/revisarPortugues";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import {
-  EnvioEmLote,
-  IconeEnvioEmLote,
-} from "./src/sanity/ferramentas/EnvioEmLote";
+  FerramentaDeFotos,
+  IconeFotos,
+} from "./src/sanity/ferramentas/FerramentaDeFotos";
 import { schema } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -28,9 +28,9 @@ export default defineConfig({
     ...prev,
     {
       name: "envio-em-lote",
-      title: "Enviar fotos",
-      icon: IconeEnvioEmLote,
-      component: EnvioEmLote,
+      title: "Fotos em lote",
+      icon: IconeFotos,
+      component: FerramentaDeFotos,
     },
   ],
   document: {

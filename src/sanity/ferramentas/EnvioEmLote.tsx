@@ -1,4 +1,3 @@
-import { Icon } from "@sanity/icons";
 import {
   Button,
   Card,
@@ -25,14 +24,6 @@ interface Falha {
 }
 
 type Etapa = "escolhendo" | "enviando" | "concluido";
-
-/**
- * O @sanity/icons v5 não exporta mais nomes como `ImagesIcon` — só sobraram na
- * tipagem. O jeito que funciona de verdade é o símbolo.
- */
-export function IconeEnvioEmLote() {
-  return <Icon symbol="images" />;
-}
 
 /** Nome e tamanho bastam para reconhecer a mesma foto escolhida duas vezes. */
 function identidade(arquivo: File) {
@@ -194,238 +185,232 @@ export function EnvioEmLote() {
 
   if (etapa === "concluido") {
     return (
-      <Card padding={4}>
-        <Stack gap={4}>
-          <Text size={3} weight="bold">
-            {falhas.length === 0
-              ? `${arquivos.length} ${arquivos.length === 1 ? "foto enviada" : "fotos enviadas"}`
-              : `${arquivos.length - falhas.length} de ${arquivos.length} fotos enviadas`}
-          </Text>
-
-          <Text size={1} muted>
-            Elas já estão na lista de Fotos, cada uma no seu próprio registro.
-            Para trocar a legenda de alguma, é só abrir e editar normalmente.
-          </Text>
-
-          {falhas.length > 0 && (
-            <Card padding={3} radius={2} tone="critical" border>
-              <Stack gap={3}>
-                <Text size={1} weight="semibold">
-                  Estas não subiram:
-                </Text>
-                {falhas.map((falha) => (
-                  <Text key={falha.nome} size={1}>
-                    {falha.nome} — {falha.motivo}
-                  </Text>
-                ))}
-                <Text size={1} muted>
-                  As outras foram salvas. Dá para tentar estas de novo sozinhas.
-                </Text>
-              </Stack>
-            </Card>
-          )}
-
-          <Flex gap={2}>
-            <Button text="Enviar outro lote" tone="primary" onClick={recomecar} />
-          </Flex>
-        </Stack>
-      </Card>
-    );
-  }
-
-  if (etapa === "enviando") {
-    return (
-      <Card padding={4}>
-        <Stack gap={4}>
-          <Flex align="center" gap={3}>
-            <Spinner muted />
-            <Text size={3} weight="bold">
-              Enviando {feitos} de {arquivos.length}…
-            </Text>
-          </Flex>
-
-          <Card padding={1} radius={2} tone="transparent" border>
-            <div
-              style={{
-                height: 8,
-                borderRadius: 4,
-                background: "var(--card-focus-ring-color, #2276fc)",
-                width: `${arquivos.length ? (feitos / arquivos.length) * 100 : 0}%`,
-                transition: "width 200ms",
-              }}
-            />
-          </Card>
-
-          <Text size={1} muted>
-            Não feche esta aba até terminar. {enviadas > 0 && `${enviadas} já salvas.`}
-          </Text>
-        </Stack>
-      </Card>
-    );
-  }
-
-  return (
-    <Card padding={4}>
       <Stack gap={4}>
-        <Stack gap={2}>
-          <Text size={3} weight="bold">
-            Enviar várias fotos de uma vez
-          </Text>
-          <Text size={1} muted>
-            Escolha a pasta ou as fotos, diga a que evento pertencem e dê uma
-            descrição que valha para todas. Cada foto vira um registro próprio,
-            que você pode editar depois, uma por uma.
-          </Text>
-        </Stack>
+        <Text size={3} weight="bold">
+          {falhas.length === 0
+            ? `${arquivos.length} ${arquivos.length === 1 ? "foto enviada" : "fotos enviadas"}`
+            : `${arquivos.length - falhas.length} de ${arquivos.length} fotos enviadas`}
+        </Text>
 
-        {erro && (
+        <Text size={1} muted>
+          Elas já estão na lista de Fotos, cada uma no seu próprio registro.
+          Para trocar a legenda de alguma, é só abrir e editar normalmente.
+        </Text>
+
+        {falhas.length > 0 && (
           <Card padding={3} radius={2} tone="critical" border>
-            <Text size={1}>{erro}</Text>
-          </Card>
-        )}
-
-        <Stack gap={3}>
-          <Text size={1} weight="semibold">
-            Evento
-          </Text>
-          <Select
-            value={eventoId}
-            onChange={(e) => setEventoId(e.currentTarget.value)}
-            disabled={eventos === null}
-          >
-            <option value="">
-              {eventos === null ? "Carregando…" : "Escolha o evento"}
-            </option>
-            {(eventos ?? []).map((evento) => (
-              <option key={evento._id} value={evento._id}>
-                {evento.titulo}
-              </option>
-            ))}
-          </Select>
-          {eventos?.length === 0 && (
-            <Text size={1} muted>
-              Nenhum evento cadastrado ainda. Crie o evento primeiro, em Eventos.
-            </Text>
-          )}
-        </Stack>
-
-        <Stack gap={3}>
-          <Text size={1} weight="semibold">
-            Descrição de todas as fotos
-          </Text>
-          <TextInput
-            value={descricao}
-            placeholder="Ex.: Evento em Citrolândia 2027"
-            onChange={(e) => setDescricao(e.currentTarget.value)}
-          />
-          <Text size={1} muted>
-            Vale como legenda e como descrição para leitores de tela. Depois dá
-            para ajustar foto a foto.
-          </Text>
-        </Stack>
-
-        <Card
-          padding={4}
-          radius={2}
-          tone={arrastando ? "primary" : "transparent"}
-          border
-          style={{ borderStyle: "dashed" }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setArrastando(true);
-          }}
-          onDragLeave={() => setArrastando(false)}
-          onDrop={aoSoltar}
-        >
-          <Stack gap={3}>
-            <Text size={1} align="center" muted>
-              Arraste aqui uma pasta ou as fotos — ou use os botões abaixo.
-            </Text>
-            <Flex gap={2} justify="center" wrap="wrap">
-              <Button
-                text="Escolher uma pasta"
-                mode="ghost"
-                onClick={() => campoPasta.current?.click()}
-              />
-              <Button
-                text="Escolher fotos soltas"
-                mode="ghost"
-                onClick={() => campoFotos.current?.click()}
-              />
-            </Flex>
-          </Stack>
-        </Card>
-
-        <input
-          ref={campoPasta}
-          type="file"
-          multiple
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            adicionar(Array.from(e.currentTarget.files ?? []));
-            e.currentTarget.value = "";
-          }}
-        />
-        <input
-          ref={campoFotos}
-          type="file"
-          multiple
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            adicionar(Array.from(e.currentTarget.files ?? []));
-            e.currentTarget.value = "";
-          }}
-        />
-
-        {arquivos.length > 0 && (
-          <Card padding={3} radius={2} tone="transparent" border>
             <Stack gap={3}>
-              <Flex align="center" justify="space-between" gap={3}>
-                <Text size={1} weight="semibold">
-                  {arquivos.length}{" "}
-                  {arquivos.length === 1 ? "foto escolhida" : "fotos escolhidas"}
+              <Text size={1} weight="semibold">
+                Estas não subiram:
+              </Text>
+              {falhas.map((falha) => (
+                <Text key={falha.nome} size={1}>
+                  {falha.nome} — {falha.motivo}
                 </Text>
-                <Button
-                  text="Limpar"
-                  mode="bleed"
-                  tone="critical"
-                  onClick={() => {
-                    setArquivos([]);
-                    setIgnorados(0);
-                  }}
-                />
-              </Flex>
-              {ignorados > 0 && (
-                <Text size={1} muted>
-                  {ignorados} {ignorados === 1 ? "arquivo ignorado" : "arquivos ignorados"} por
-                  não {ignorados === 1 ? "ser imagem" : "serem imagens"}.
-                </Text>
-              )}
+              ))}
+              <Text size={1} muted>
+                As outras foram salvas. Dá para tentar estas de novo sozinhas.
+              </Text>
             </Stack>
           </Card>
         )}
 
         <Flex gap={2}>
-          <Button
-            text={
-              arquivos.length > 0
-                ? `Enviar ${arquivos.length} ${arquivos.length === 1 ? "foto" : "fotos"}`
-                : "Enviar"
-            }
-            tone="primary"
-            disabled={!prontoParaEnviar}
-            onClick={enviar}
-          />
+          <Button text="Enviar outro lote" tone="primary" onClick={recomecar} />
+        </Flex>
+      </Stack>
+    );
+  }
+
+  if (etapa === "enviando") {
+    return (
+      <Stack gap={4}>
+        <Flex align="center" gap={3}>
+          <Spinner muted />
+          <Text size={3} weight="bold">
+            Enviando {feitos} de {arquivos.length}…
+          </Text>
         </Flex>
 
-        {arquivos.length > 0 && eventoId === "" && (
+        <Card padding={1} radius={2} tone="transparent" border>
+          <div
+            style={{
+              height: 8,
+              borderRadius: 4,
+              background: "var(--card-focus-ring-color, #2276fc)",
+              width: `${arquivos.length ? (feitos / arquivos.length) * 100 : 0}%`,
+              transition: "width 200ms",
+            }}
+          />
+        </Card>
+
+        <Text size={1} muted>
+          Não feche esta aba até terminar. {enviadas > 0 && `${enviadas} já salvas.`}
+        </Text>
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack gap={4}>
+      <Stack gap={2}>
+        <Text size={3} weight="bold">
+          Enviar várias fotos de uma vez
+        </Text>
+        <Text size={1} muted>
+          Escolha a pasta ou as fotos, diga a que evento pertencem e dê uma
+          descrição que valha para todas. Cada foto vira um registro próprio,
+          que você pode editar depois, uma por uma.
+        </Text>
+      </Stack>
+
+      {erro && (
+        <Card padding={3} radius={2} tone="critical" border>
+          <Text size={1}>{erro}</Text>
+        </Card>
+      )}
+
+      <Stack gap={3}>
+        <Text size={1} weight="semibold">
+          Evento
+        </Text>
+        <Select
+          value={eventoId}
+          onChange={(e) => setEventoId(e.currentTarget.value)}
+          disabled={eventos === null}
+        >
+          <option value="">
+            {eventos === null ? "Carregando…" : "Escolha o evento"}
+          </option>
+          {(eventos ?? []).map((evento) => (
+            <option key={evento._id} value={evento._id}>
+              {evento.titulo}
+            </option>
+          ))}
+        </Select>
+        {eventos?.length === 0 && (
           <Text size={1} muted>
-            Falta escolher o evento.
+            Nenhum evento cadastrado ainda. Crie o evento primeiro, em Eventos.
           </Text>
         )}
       </Stack>
-    </Card>
+
+      <Stack gap={3}>
+        <Text size={1} weight="semibold">
+          Descrição de todas as fotos
+        </Text>
+        <TextInput
+          value={descricao}
+          placeholder="Ex.: Evento em Citrolândia 2027"
+          onChange={(e) => setDescricao(e.currentTarget.value)}
+        />
+        <Text size={1} muted>
+          Vale como legenda e como descrição para leitores de tela. Depois dá
+          para ajustar foto a foto.
+        </Text>
+      </Stack>
+
+      <Card
+        padding={4}
+        radius={2}
+        tone={arrastando ? "primary" : "transparent"}
+        border
+        style={{ borderStyle: "dashed" }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setArrastando(true);
+        }}
+        onDragLeave={() => setArrastando(false)}
+        onDrop={aoSoltar}
+      >
+        <Stack gap={3}>
+          <Text size={1} align="center" muted>
+            Arraste aqui uma pasta ou as fotos — ou use os botões abaixo.
+          </Text>
+          <Flex gap={2} justify="center" wrap="wrap">
+            <Button
+              text="Escolher uma pasta"
+              mode="ghost"
+              onClick={() => campoPasta.current?.click()}
+            />
+            <Button
+              text="Escolher fotos soltas"
+              mode="ghost"
+              onClick={() => campoFotos.current?.click()}
+            />
+          </Flex>
+        </Stack>
+      </Card>
+
+      <input
+        ref={campoPasta}
+        type="file"
+        multiple
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          adicionar(Array.from(e.currentTarget.files ?? []));
+          e.currentTarget.value = "";
+        }}
+      />
+      <input
+        ref={campoFotos}
+        type="file"
+        multiple
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          adicionar(Array.from(e.currentTarget.files ?? []));
+          e.currentTarget.value = "";
+        }}
+      />
+
+      {arquivos.length > 0 && (
+        <Card padding={3} radius={2} tone="transparent" border>
+          <Stack gap={3}>
+            <Flex align="center" justify="space-between" gap={3}>
+              <Text size={1} weight="semibold">
+                {arquivos.length}{" "}
+                {arquivos.length === 1 ? "foto escolhida" : "fotos escolhidas"}
+              </Text>
+              <Button
+                text="Limpar"
+                mode="bleed"
+                tone="critical"
+                onClick={() => {
+                  setArquivos([]);
+                  setIgnorados(0);
+                }}
+              />
+            </Flex>
+            {ignorados > 0 && (
+              <Text size={1} muted>
+                {ignorados} {ignorados === 1 ? "arquivo ignorado" : "arquivos ignorados"} por
+                não {ignorados === 1 ? "ser imagem" : "serem imagens"}.
+              </Text>
+            )}
+          </Stack>
+        </Card>
+      )}
+
+      <Flex gap={2}>
+        <Button
+          text={
+            arquivos.length > 0
+              ? `Enviar ${arquivos.length} ${arquivos.length === 1 ? "foto" : "fotos"}`
+              : "Enviar"
+          }
+          tone="primary"
+          disabled={!prontoParaEnviar}
+          onClick={enviar}
+        />
+      </Flex>
+
+      {arquivos.length > 0 && eventoId === "" && (
+        <Text size={1} muted>
+          Falta escolher o evento.
+        </Text>
+      )}
+    </Stack>
   );
 }
