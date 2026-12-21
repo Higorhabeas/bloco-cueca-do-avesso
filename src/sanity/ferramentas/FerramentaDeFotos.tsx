@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { CorrigirLegendas } from "./CorrigirLegendas";
 import { EnvioEmLote } from "./EnvioEmLote";
+import { LimparOrfaos } from "./LimparOrfaos";
 
-type Aba = "enviar" | "legendas";
+type Aba = "enviar" | "legendas" | "limpeza";
 
 /**
  * O @sanity/icons v5 não exporta mais nomes como `ImagesIcon` — eles sobraram
@@ -36,6 +37,13 @@ export function FerramentaDeFotos() {
             selected={aba === "legendas"}
             onClick={() => setAba("legendas")}
           />
+          <Tab
+            id="aba-limpeza"
+            aria-controls="painel-limpeza"
+            label="Arquivos sem uso"
+            selected={aba === "limpeza"}
+            onClick={() => setAba("limpeza")}
+          />
         </TabList>
 
         <TabPanel
@@ -52,6 +60,14 @@ export function FerramentaDeFotos() {
           hidden={aba !== "legendas"}
         >
           {aba === "legendas" && <CorrigirLegendas />}
+        </TabPanel>
+
+        <TabPanel
+          id="painel-limpeza"
+          aria-labelledby="aba-limpeza"
+          hidden={aba !== "limpeza"}
+        >
+          {aba === "limpeza" && <LimparOrfaos />}
         </TabPanel>
       </Stack>
     </Card>

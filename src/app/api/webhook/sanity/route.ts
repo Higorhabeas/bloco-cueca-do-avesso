@@ -89,6 +89,11 @@ function normalizar(corpo: CorpoDoWebhook): MudancaDeConteudo | null {
   // Rascunhos são salvos a cada tecla digitada: avisar sobre eles inundaria as caixas.
   if (id.startsWith("drafts.")) return null;
 
+  // Os tipos do próprio Sanity — sanity.imageAsset e companhia — são o
+  // encanamento por trás das imagens, não conteúdo. Limpar sete arquivos sem
+  // uso viraria sete e-mails anunciando "sanity.imageAsset excluído".
+  if (tipo.startsWith("sanity.")) return null;
+
   const operacoes: Operacao[] = ["criacao", "edicao", "exclusao"];
   const operacao = operacoes.includes(corpo.operacao as Operacao)
     ? (corpo.operacao as Operacao)
